@@ -26,7 +26,12 @@ namespace GangFight
                 foreach (string name in Poster)
                     if (!list.Contains(name))
                         list.Add(name);
+#if UNITY_WEBGL && !UNITY_EDITOR
+                // No system fonts in a browser: the poster face that travels with the game (Resources/WebFonts).
+                fonts[key] = font = Resources.Load<Font>("WebFonts/Anton-Regular");
+#else
                 fonts[key] = font = Font.CreateDynamicFontFromOSFont(list.ToArray(), 64);
+#endif
             }
             return font;
         }

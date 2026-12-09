@@ -104,6 +104,14 @@ El juego usa UDP en el puerto 47777 (`--gf-port` lo cambia). Si la partida no ap
 
 Para pruebas sin nadie en el teclado, `--gf-host --gf-seats keyboard,net,cpu --gf-play` espera a la otra computadora y empieza en cuanto se conecta; `--gf-join 127.0.0.1 --gf-net-script` se une desde la misma Mac con controles automáticos. Con `--gf-trace`, las dos copias escriben `GANGFIGHT_NET` cada segundo y `GANGFIGHT_NET_POSE` cada 50 pasos de física, para comparar posiciones.
 
+### Jugar en el navegador
+
+**https://israsanchezfal.github.io/gangfight-web/** abre el juego en Chrome, Edge o Safari de una computadora, sin instalar nada: contra CPUs (también Jaguar) y con varias personas en la misma computadora, con teclados y mandos. No hay juego en red (el navegador no abre UDP) ni versión para celular. La primera visita baja unos 75 MB; las siguientes salen del caché del navegador.
+
+En el navegador cambian algunas cosas: no hay **EN RED** ni **SALIR**; sin oclusión ambiental ni MSAA, y solo el sol proyecta sombras (duras); las letras son Anton y Barlow Condensed (`Resources/WebFonts`, licencia OFL) porque el navegador no presta las del sistema; los mandos vibran con lo estándar de Unity, sin luces del DualSense; el eco de los escenarios y el sonido ahogado no suenan. Se dibuja un pixel por pixel CSS; `?dpr=2` pide la nitidez Retina a cambio de fps.
+
+Para compilar, instala el módulo **Web Build Support** de 6000.3.18f1 y usa **GangFight → Compilar → Web** o `-executeMethod GangFight.Editor.BuildGangFight.Web` (salida en `builds/Web`; `GF_WEB_QUICK=1` compila en ~11 min con código más chico, que es la versión publicada). Para probarla: `python3 -m http.server 8000 --directory builds/Web`. Se publica copiando `builds/Web` al repositorio `gangfight-web` con un `.nojekyll`. Todo lo propio de la web está detrás de `#if UNITY_WEBGL`; en escritorio el juego no cambia.
+
 ### Escenarios
 
 | Escenario | Qué tiene |

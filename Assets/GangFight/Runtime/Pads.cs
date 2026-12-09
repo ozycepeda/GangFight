@@ -5,7 +5,10 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.DualShock;
 using UnityEngine.InputSystem.LowLevel;
+#if !UNITY_WEBGL || UNITY_EDITOR
+// The Input System has no Switch Pro layout in the browser; there the pad's name tells its family.
 using UnityEngine.InputSystem.Switch;
+#endif
 using UnityEngine.InputSystem.Utilities;
 using UnityEngine.InputSystem.XInput;
 
@@ -25,8 +28,10 @@ namespace GangFight
                 // Every Xbox layout: XInput on Windows, the macOS driver over USB and Bluetooth.
                 case XInputController:
                     return PadFamily.Xbox;
+#if !UNITY_WEBGL || UNITY_EDITOR
                 case SwitchProControllerHID:
                     return PadFamily.Nintendo;
+#endif
             }
             string text = $"{pad.description.manufacturer} {pad.description.product} {pad.layout}".ToLowerInvariant();
             if (text.Contains("sony") || text.Contains("playstation") || text.Contains("dualsense") || text.Contains("dualshock"))
@@ -41,10 +46,15 @@ namespace GangFight
         public static string NameOf(Gamepad pad) => pad switch
         {
             null => "Mando",
+#if !UNITY_WEBGL || UNITY_EDITOR
+            // The browser only knows standard gamepads: no HID layouts, so no rumble reports or light bars there either.
             DualSenseGamepadHID => "DualSense",
             DualShock4GamepadHID => "DualShock 4",
+#endif
             DualShockGamepad => "PlayStation",
+#if !UNITY_WEBGL || UNITY_EDITOR
             SwitchProControllerHID => "Switch Pro",
+#endif
             _ => FamilyOf(pad) == PadFamily.Generic ? "Mando" : PadLabels.FamilyName(FamilyOf(pad))
         };
 
@@ -182,7 +192,7 @@ namespace GangFight
                 return;
             (float low, float high) = mix.At(now);
             bool rumble = Mathf.Abs(low - sentLow) > .004f || Mathf.Abs(high - sentHigh) > .004f;
-            bool hasLights = route is Route.DualSenseBluetooth or Route.DualSenseUsb || route == Route.Unity && pad is DualShock4GamepadHID;
+            bool hasLights = route is Route.DualSenseBluetooth or Route.DualSenseUsb || route == Route.Unity && IsDualShock4(pad);
             bool lights = hasLights && (light.r != sentLight.r || light.g != sentLight.g || light.b != sentLight.b || player != sentPlayer);
             if (!rumble && !lights)
                 return;
@@ -215,8 +225,10 @@ namespace GangFight
 
         private bool UnityHaptics(float low, float high)
         {
+#if !UNITY_WEBGL || UNITY_EDITOR
             if (pad is DualShock4GamepadHID ds4)
                 return ds4.SetMotorSpeedsAndLightBarColor(low, high, (Color)light);
+#endif
             pad.SetMotorSpeeds(low, high);
             return true;
         }
@@ -233,9 +245,21 @@ namespace GangFight
             return pad.ExecuteCommand(ref command) >= 0;
         }
 
+        private static bool IsDualShock4(Gamepad pad)
+        {
+#if !UNITY_WEBGL || UNITY_EDITOR
+            return pad is DualShock4GamepadHID;
+#else
+            return false;
+#endif
+        }
+
         private static Route RouteOf(Gamepad pad, out int usbLength)
         {
             usbLength = PadReports.DualSenseUsbLength;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            return pad.native ? Route.Unity : Route.None;
+#else
             if (!pad.native)
                 return !LogVirtual ? Route.None : pad is DualSenseGamepadHID ? Route.DualSenseBluetooth
                     : pad is XInputController ? Route.XboxBluetooth : Route.None;
@@ -263,6 +287,7 @@ namespace GangFight
 #endif
             // XInput on Windows, DualShock 4 over USB and other pads: Unity's own rumble (and light bar).
             return Route.Unity;
+#endif
         }
     }
 

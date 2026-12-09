@@ -183,7 +183,7 @@ namespace GangFight
                 var grid = new Vector3[zs.Length][];
                 var extra = new Vector4[zs.Length][];
                 var soft = new bool[zs.Length][];
-                Parallel.For(0, zs.Length, c =>
+                Workers.For(0, zs.Length, c =>
                 {
                     grid[c] = new Vector3[rows];
                     extra[c] = new Vector4[rows];
@@ -229,7 +229,7 @@ namespace GangFight
                 var builder = new StrataKit.Builder();
                 var points = new Vector3[RimRows.Length * zs.Length];
                 var extras = new Vector4[points.Length];
-                Parallel.For(0, zs.Length, c =>
+                Workers.For(0, zs.Length, c =>
                 {
                     for (int r = 0; r < RimRows.Length; r++)
                     {

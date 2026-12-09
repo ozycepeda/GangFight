@@ -210,7 +210,7 @@ namespace GangFight
                 this.width = width;
                 this.height = height;
                 values = new float[width * height];
-                System.Threading.Tasks.Parallel.For(0, height, y =>
+                Workers.For(0, height, y =>
                 {
                     for (int x = 0; x < width; x++)
                         values[y * width + x] = noise((float)x / width, (float)y / height);
@@ -303,7 +303,7 @@ namespace GangFight
             float logoHeight = .052f, logoWidth = logoHeight * WordmarkWidth;
             var logoArea = new Rect(aspect / 2 - logoWidth / 2, .125f, logoWidth, logoHeight);
             float pixel = 1f / height;
-            System.Threading.Tasks.Parallel.For(0, height, y =>
+            Workers.For(0, height, y =>
             {
                 for (int x = 0; x < width; x++)
                 {

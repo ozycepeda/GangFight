@@ -12,8 +12,14 @@ namespace GangFight
     // buttons also take the mouse.
     internal sealed partial class GameHud : MonoBehaviour
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // A browser tab can neither open the LAN's sockets nor close itself.
+        private static readonly string[] TitleItems = { "JUGAR", "CONTROLES" };
+        private static readonly string[] PauseItems = { "CONTINUAR", "REINICIAR RONDA", "MÚSICA: SÍ", "PANTALLA COMPLETA", "MENÚ DE PELEA" };
+#else
         private static readonly string[] TitleItems = { "JUGAR", "EN RED", "CONTROLES", "SALIR" };
         private static readonly string[] PauseItems = { "CONTINUAR", "REINICIAR RONDA", "MÚSICA: SÍ", "PANTALLA COMPLETA", "MENÚ DE PELEA", "SALIR DEL JUEGO" };
+#endif
         private static readonly string[] ResultItems = { "REVANCHA", "MENÚ DE PELEA" };
         private static readonly string[] ScoreRows = { "RONDAS", "KO DADOS", "SACADOS" };
 
@@ -266,14 +272,19 @@ namespace GangFight
         private void ActivateTitle(Gamepad pad = null)
         {
             Punch(titleButtons[titleChoice]);
-            if (titleChoice == 0) director.OpenSetupWith(pad);
-            else if (titleChoice == 1) director.OpenNetwork();
-            else if (titleChoice == 2) director.OpenControls();
-            else director.Quit();
+            // By name: the browser's title has fewer items.
+            switch (TitleItems[titleChoice])
+            {
+                case "JUGAR": director.OpenSetupWith(pad); break;
+                case "EN RED": director.OpenNetwork(); break;
+                case "CONTROLES": director.OpenControls(); break;
+                default: director.Quit(); break;
+            }
         }
 
         private void ActivatePause()
         {
+            // The browser's pause only lacks the last item, SALIR DEL JUEGO, so the others keep their places.
             int choice = pauseChoice;
             Punch(pauseButtons[choice]);
             pauseChoice = 0;

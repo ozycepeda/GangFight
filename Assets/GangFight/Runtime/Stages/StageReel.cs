@@ -196,7 +196,12 @@ namespace GangFight
                 pending[0].Wait();
                 pending.RemoveAt(0);
             }
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // No worker threads in the browser (and no --gf-reel there either): the frame is written here.
+            File.WriteAllBytes(path, ImageConversion.EncodeArrayToJPG(pixels, GraphicsFormat.R8G8B8A8_UNorm, w, h, 0, 95));
+#else
             pending.Add(Task.Run(() => File.WriteAllBytes(path, ImageConversion.EncodeArrayToJPG(pixels, GraphicsFormat.R8G8B8A8_UNorm, w, h, 0, 95))));
+#endif
             if (index % 120 == 0)
                 Debug.Log($"GANGFIGHT_REEL cuadro={index} t={Time.time:F2}");
         }

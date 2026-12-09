@@ -110,7 +110,7 @@ namespace GangFight
         {
             Clay.Solid whole = Clay.Start("piel", () => Clay.Carve(DoughBody.Skin, SkinMin, SkinMax, .015f)).Result;
             var hidden = new bool[whole.Vertices.Length];
-            System.Threading.Tasks.Parallel.For(0, hidden.Length, i =>
+            Workers.For(0, hidden.Length, i =>
             {
                 foreach (Garment garment in outfit.Clothes)
                     if (garment.Shape != null && garment.Shape(whole.Vertices[i]) < -.004f)
@@ -134,7 +134,7 @@ namespace GangFight
         private static BoneWeight[] Weigh(Vector3[] vertices, Func<Vector3, BoneWeight> weigh)
         {
             var weights = new BoneWeight[vertices.Length];
-            System.Threading.Tasks.Parallel.For(0, weights.Length, i => weights[i] = weigh(vertices[i]));
+            Workers.For(0, weights.Length, i => weights[i] = weigh(vertices[i]));
             return weights;
         }
 

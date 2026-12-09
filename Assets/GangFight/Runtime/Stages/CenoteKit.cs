@@ -112,7 +112,7 @@ namespace GangFight
             rows.Add(Top);
             int count = rows.Count;
             var grid = new Vector3[count, columns + 1];
-            Parallel.For(0, count, j =>
+            Workers.For(0, count, j =>
             {
                 for (int i = 0; i <= columns; i++)
                     grid[j, i] = Wall(2 * Mathf.PI * (i % columns) / columns, rows[j]);
@@ -338,7 +338,7 @@ namespace GangFight
             {
                 (3, 1, 1, .3f), (-2, 4, .8f, 1.7f), (5, -2, .55f, 2.9f), (1, 6, .45f, .6f), (-4, -3, .5f, 4.1f), (7, 3, .3f, 2.2f), (-6, 5, .25f, 5.3f)
             };
-            Parallel.For(0, n, y =>
+            Workers.For(0, n, y =>
             {
                 for (int x = 0; x < n; x++)
                 {
@@ -376,7 +376,7 @@ namespace GangFight
                     light[y1 * n + x1] += fx * fy;
                 }
             var pixels = new Color32[n * n];
-            Parallel.For(0, n, y =>
+            Workers.For(0, n, y =>
             {
                 for (int x = 0; x < n; x++)
                 {

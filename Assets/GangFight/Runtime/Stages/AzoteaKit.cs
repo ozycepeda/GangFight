@@ -381,7 +381,7 @@ namespace GangFight
         private static float[] Field(int w, int h, Func<float, float, float> f)
         {
             var data = new float[w * h];
-            Parallel.For(0, h, y =>
+            Workers.For(0, h, y =>
             {
                 for (int x = 0; x < w; x++)
                     data[y * w + x] = f((x + .5f) / w, (y + .5f) / h);
@@ -1013,7 +1013,7 @@ namespace GangFight
             if (posters.TryGetValue(key, out Texture2D found) && found)
                 return found;
             var pixels = new Color32[width * height];
-            Parallel.For(0, height, y =>
+            Workers.For(0, height, y =>
             {
                 for (int x = 0; x < width; x++)
                 {

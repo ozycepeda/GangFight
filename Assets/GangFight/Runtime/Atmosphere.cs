@@ -26,7 +26,7 @@ namespace GangFight
             Sun.type = LightType.Directional;
             Sun.color = look.SunColor;
             Sun.intensity = look.SunIntensity;
-            Sun.shadows = LightShadows.Soft;
+            Sun.shadows = Browser.Shadows(true, sun: true);
             Sun.shadowStrength = look.ShadowStrength;
             Sun.shadowBias = .04f;
             Sun.shadowNormalBias = .35f;

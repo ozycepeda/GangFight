@@ -135,7 +135,12 @@ namespace GangFight
                         filterMode = FilterMode.Trilinear
                     };
                     portrait.Create();
+#if UNITY_WEBGL && !UNITY_EDITOR
+                    // WebGL cannot resolve into another texture directly; a blit resolves the antialiasing on the way.
+                    Graphics.Blit(work, portrait);
+#else
                     work.ResolveAntiAliasedSurface(portrait);
+#endif
                     portrait.GenerateMips();
                     set[(int)expression] = portrait;
                 }

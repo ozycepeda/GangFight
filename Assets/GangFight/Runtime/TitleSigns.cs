@@ -116,7 +116,7 @@ namespace GangFight
             light.range = 34;
             light.spotAngle = 84;
             light.innerSpotAngle = 62;
-            light.shadows = LightShadows.Soft;
+            light.shadows = Browser.Shadows(true, sun: true);
             return new Shot(new Vector3(0, 8.4f, -13.4f), new Vector3(.4f, -2.2f, -4.2f), 54);
         }
 

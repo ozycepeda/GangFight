@@ -29,7 +29,7 @@ namespace GangFight
             int count = width * height;
             var albedo = new Color32[count];
             var heights = new float[count];
-            Parallel.For(0, height, y =>
+            Workers.For(0, height, y =>
             {
                 float v = (y + .5f) / height;
                 var texel = new Texel();
@@ -49,7 +49,7 @@ namespace GangFight
             });
             float sx = width / (2 * metresU), sy = height / (2 * metresV);
             var normals = new Color32[count];
-            Parallel.For(0, height, y =>
+            Workers.For(0, height, y =>
             {
                 int up = tileV ? (y + 1) % height : Math.Min(height - 1, y + 1);
                 int down = tileV ? (y - 1 + height) % height : Math.Max(0, y - 1);
@@ -85,7 +85,7 @@ namespace GangFight
                 return found;
             float started = Time.realtimeSinceStartup;
             var pixels = new Color32[width * height];
-            Parallel.For(0, height, y =>
+            Workers.For(0, height, y =>
             {
                 float v = (y + .5f) / height;
                 for (int x = 0; x < width; x++)

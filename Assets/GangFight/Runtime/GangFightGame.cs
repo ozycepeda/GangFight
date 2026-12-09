@@ -23,6 +23,25 @@ namespace GangFight
         private SimulationMode previousSimulation;
         private bool configured;
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // The browser draws with one thread and WebGL 2: no screen-space ambient occlusion, no MSAA and
+        // smaller, nearer shadows. Only this run's copies of the settings change.
+        private static void LightenForBrowser()
+        {
+            foreach (var feature in Resources.FindObjectsOfTypeAll<UnityEngine.Rendering.Universal.ScriptableRendererFeature>())
+                if (feature is UnityEngine.Rendering.Universal.ScreenSpaceAmbientOcclusion)
+                    feature.SetActive(false);
+            if (UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset urp)
+            {
+                urp.msaaSampleCount = 1;
+                urp.shadowDistance = Mathf.Min(urp.shadowDistance, 40);
+                urp.shadowCascadeCount = 1;
+                urp.mainLightShadowmapResolution = 2048;
+                urp.additionalLightsShadowmapResolution = 1024;
+            }
+        }
+#endif
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Boot()
         {
@@ -56,6 +75,10 @@ namespace GangFight
                 // textures, no reflections and one bone per vertex.
                 if (Visuals.Enabled)
                     QualitySettings.SetQualityLevel(QualitySettings.names.Length - 1, true);
+#if UNITY_WEBGL && !UNITY_EDITOR
+                if (Visuals.Enabled)
+                    LightenForBrowser();
+#endif
                 if (!options.Session)
                 {
                     QualitySettings.vSyncCount = 0;

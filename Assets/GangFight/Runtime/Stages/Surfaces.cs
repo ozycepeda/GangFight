@@ -64,6 +64,10 @@ namespace GangFight
         // Background bakes go one after another, on half the cores: the frames keep drawing meanwhile.
         private static Task queue = Task.CompletedTask;
         private static TaskCompletionSource<bool> gate;
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // The browser has no worker threads: Pump bakes the waiting surfaces itself, on the main thread, between frames.
+        private static bool held;
+#endif
         private static readonly ParallelOptions Everything = new(),
             Background = new() { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount / 2) };
         // The surfaces still on their way that were asked for since TrackNeeds, and what waits for which (WhenReady).
@@ -100,8 +104,10 @@ namespace GangFight
                 return surface;
             }
             var job = new Job { Surface = surface, Key = key, Work = options => Compute(size, metres, recipe, metal, glow, tile, options) };
+#if !(UNITY_WEBGL && !UNITY_EDITOR)
             job.Task = queue.ContinueWith(_ => job.Taken ? null : job.Work(Background), TaskScheduler.Default);
             queue = job.Task;
+#endif
             pending.Add(job);
             baking[surface.Albedo] = job;
             needs?.Add(surface.Albedo);
@@ -122,16 +128,24 @@ namespace GangFight
         // their own textures for the processor.
         internal static void Hold()
         {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            held = true;
+#else
             if (gate != null)
                 return;
             TaskCompletionSource<bool> opened = gate = new TaskCompletionSource<bool>();
             queue = queue.ContinueWith(_ => (Task)opened.Task, TaskScheduler.Default).Unwrap();
+#endif
         }
 
         internal static void Release()
         {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            held = false;
+#else
             gate?.TrySetResult(true);
             gate = null;
+#endif
         }
 
         // Starts noting which of the surfaces asked for are still on their way (see Needs).
@@ -170,6 +184,17 @@ namespace GangFight
             if (pending.Count == 0)
                 return;
             var clock = System.Diagnostics.Stopwatch.StartNew();
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // One bake at least each frame, more while they take under a few milliseconds.
+            while (!held && pending.Count > 0 && clock.ElapsedMilliseconds < 8)
+            {
+                Job job = pending[0];
+                pending.RemoveAt(0);
+                baking.Remove(job.Surface.Albedo);
+                if (job.Surface.Albedo)
+                    Fill(job.Surface, job.Key, job.Work(Everything));
+            }
+#else
             // They finish in order: stop at the first one still running.
             while (pending.Count > 0 && pending[0].Task.IsCompleted && clock.ElapsedMilliseconds < 5)
             {
@@ -177,6 +202,7 @@ namespace GangFight
                 pending.RemoveAt(0);
                 Finish(job);
             }
+#endif
             RunWaiting();
         }
 
@@ -228,7 +254,7 @@ namespace GangFight
             var mask = metal ? new Color32[count] : null;
             var emission = glow ? new Color32[count] : null;
             var height = new float[count];
-            Parallel.For(0, size, options, y =>
+            Workers.For(0, size, options, y =>
             {
                 float v = (y + .5f) / size;
                 var texel = new Texel();
@@ -254,7 +280,7 @@ namespace GangFight
             // Slope of the height field: two texels apart, in metres.
             float scale = size / (2 * metres);
             var normals = new Color32[count];
-            Parallel.For(0, size, options, y =>
+            Workers.For(0, size, options, y =>
             {
                 int up = tile ? (y + 1) % size : Math.Min(size - 1, y + 1);
                 int down = tile ? (y - 1 + size) % size : Math.Max(0, y - 1);
@@ -939,7 +965,7 @@ namespace GangFight
         {
             const int size = 512, cells = 4;
             var pixels = new Color32[size * size];
-            Parallel.For(0, size, y =>
+            Workers.For(0, size, y =>
             {
                 for (int x = 0; x < size; x++)
                 {
@@ -1007,7 +1033,7 @@ namespace GangFight
         {
             const int size = 512;
             var pixels = new Color32[size * size];
-            Parallel.For(0, size, y =>
+            Workers.For(0, size, y =>
             {
                 for (int x = 0; x < size; x++)
                 {
@@ -1028,7 +1054,7 @@ namespace GangFight
         {
             const int size = 512;
             var pixels = new Color32[size * size];
-            Parallel.For(0, size, y =>
+            Workers.For(0, size, y =>
             {
                 for (int x = 0; x < size; x++)
                 {

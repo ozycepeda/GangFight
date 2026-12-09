@@ -268,7 +268,7 @@ namespace GangFight
                 return found;
             float started = Time.realtimeSinceStartup;
             var pixels = new Color32[size * size];
-            Parallel.For(0, size, y =>
+            Workers.For(0, size, y =>
             {
                 float v = (y + .5f) / size;
                 for (int x = 0; x < size; x++)
@@ -312,7 +312,7 @@ namespace GangFight
             const int seed = 401;
             var height = new float[size * size];
             var pixels = new Color32[size * size];
-            Parallel.For(0, size, y =>
+            Workers.For(0, size, y =>
             {
                 float v = (y + .5f) / size;
                 for (int x = 0; x < size; x++)
@@ -342,7 +342,7 @@ namespace GangFight
             });
             var normals = new Color32[size * size];
             float scale = .14f * size / (2 * metres);
-            Parallel.For(0, size, y =>
+            Workers.For(0, size, y =>
             {
                 int up = (y + 1) % size, down = (y - 1 + size) % size;
                 for (int x = 0; x < size; x++)

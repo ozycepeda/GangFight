@@ -283,8 +283,10 @@ namespace GangFight
                     PrewarmTour();
             }
             // Scripted check with virtual pads; see PadScript.
+#if !UNITY_WEBGL || UNITY_EDITOR
             if (Array.IndexOf(args, "--gf-pad-script") >= 0)
                 gameObject.AddComponent<PadScript>().Run(this);
+#endif
             Debug.Log($"GANGFIGHT_READY {Time.realtimeSinceStartup:F2}s");
         }
 

@@ -1,3 +1,5 @@
+// The browser has no HID pads to fake, so this check is left out of the web build.
+#if !UNITY_WEBGL || UNITY_EDITOR
 using System;
 using System.Collections;
 using UnityEngine;
@@ -217,3 +219,4 @@ namespace GangFight
         private static WaitForSecondsRealtime Seconds(float seconds) => new(seconds);
     }
 }
+#endif

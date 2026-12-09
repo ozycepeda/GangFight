@@ -350,7 +350,7 @@ namespace GangFight
             for (int y = 0; y < size; y++)
                 for (int x = 0; x < size; x++)
                     pixels[y * size + x] = backgrounds[(y / half) * 2 + x / half];
-            Parallel.For(0, 4, cell =>
+            Workers.For(0, 4, cell =>
             {
                 var p = new StrataKit.Painter(pixels, size, (cell % 2) * half, (cell / 2) * half, half, 3200 + cell);
                 switch (cell)

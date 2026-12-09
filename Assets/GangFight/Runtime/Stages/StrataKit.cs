@@ -195,7 +195,7 @@ namespace GangFight
                 var next = new Color32[s * s];
                 Color32[] source = previous;
                 int sourceSize = previousSize;
-                Parallel.For(0, s, y =>
+                Workers.For(0, s, y =>
                 {
                     for (int x = 0; x < s; x++)
                     {

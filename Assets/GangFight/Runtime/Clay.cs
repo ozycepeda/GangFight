@@ -87,7 +87,7 @@ namespace GangFight
                         Fill(i, j, k, half);
                 }
             }
-            Parallel.For(0, (nz + block - 1) / block, k =>
+            Workers.For(0, (nz + block - 1) / block, k =>
             {
                 for (int j = 0; j < ny; j += block)
                     for (int i = 0; i < nx; i += block)
@@ -134,7 +134,7 @@ namespace GangFight
             var normals = new Vector3[vertices.Length];
             // Four probes around a point give both how far the surface is and which way it faces.
             float h = cell * .2f;
-            Parallel.For(0, vertices.Length, v =>
+            Workers.For(0, vertices.Length, v =>
             {
                 Vector3 p = vertices[v], slope = default;
                 for (int step = 0; step < 2; step++)
@@ -261,22 +261,31 @@ namespace GangFight
         // Makes something on worker threads, once per key.
         public static Task<T> Start<T>(string key, Func<T> make)
         {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // The browser has no worker threads: it is made here and now, on the main thread.
+            if (!work.TryGetValue(key, out Task made))
+                work[key] = made = Task.FromResult(make());
+            return (Task<T>)made;
+#else
             lock (work)
             {
                 if (!work.TryGetValue(key, out Task task))
                     work[key] = task = Task.Run(() => closing ? default : make());
                 return (Task<T>)task;
             }
+#endif
         }
 
         // The game can hang on exit while its worker threads are busy: drop what has not started and wait for the rest.
         public static void Close()
         {
+#if !(UNITY_WEBGL && !UNITY_EDITOR)
             closing = true;
             Task[] unfinished;
             lock (work)
                 unfinished = work.Values.Where(task => !task.IsCompleted).ToArray();
             Task.WaitAny(Task.WhenAll(unfinished), Task.Delay(5000));
+#endif
         }
     }
 }

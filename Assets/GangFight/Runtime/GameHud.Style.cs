@@ -46,8 +46,14 @@ namespace GangFight
 
         private void LoadFonts()
         {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // A browser lends no system fonts: two free condensed faces travel with the game instead (Resources/WebFonts).
+            font = Resources.Load<Font>("WebFonts/BarlowCondensed-SemiBold") ?? OsFont("Arial");
+            display = Resources.Load<Font>("WebFonts/Anton-Regular") ?? OsFont("Arial");
+#else
             font = OsFont("Avenir Next Condensed Demi Bold", "Avenir Next Demi Bold", "Segoe UI Semibold", "Helvetica Neue", "Arial");
             display = OsFont("Futura Condensed ExtraBold", "Avenir Next Condensed Heavy", "Impact", "Arial Black", "Arial");
+#endif
         }
 
         // ---------- Shapes ----------

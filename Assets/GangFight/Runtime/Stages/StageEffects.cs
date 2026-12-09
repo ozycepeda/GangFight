@@ -454,7 +454,7 @@ namespace GangFight
             light.color = color;
             light.intensity = intensity;
             light.range = range;
-            light.shadows = shadows ? LightShadows.Soft : LightShadows.None;
+            light.shadows = Browser.Shadows(shadows);
             return light;
         }
 

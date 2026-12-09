@@ -1,0 +1,9 @@
+<!-- IL2CPP builds (the web build) strip code they cannot see being used. The neural rivals reach parts of these
+     assemblies only through interfaces and reflection, so they are kept whole. Mono builds do not strip at all. -->
+<linker>
+  <assembly fullname="Unity.InferenceEngine" preserve="all"/>
+  <assembly fullname="Unity.ML-Agents" preserve="all"/>
+  <assembly fullname="Unity.ML-Agents.CommunicatorObjects" preserve="all"/>
+  <assembly fullname="Unity.ML-Agents.Input" preserve="all"/>
+  <assembly fullname="Assembly-CSharp" preserve="all"/>
+</linker>

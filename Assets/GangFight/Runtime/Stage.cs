@@ -271,7 +271,7 @@ namespace GangFight
             light.range = range;
             light.spotAngle = angle;
             light.innerSpotAngle = angle * .55f;
-            light.shadows = shadows ? LightShadows.Soft : LightShadows.None;
+            light.shadows = Browser.Shadows(shadows);
         }
     }
 }
