@@ -23,6 +23,9 @@ namespace GangFight.Editor
                 EditorSceneManager.OpenScene(PlayScene);
         }
 
+        // El juego jugable para Linux (el que usa el profesor).
+        [MenuItem("GangFight/Compilar/Linux")]
+        public static void LinuxPlay() => Build(BuildTarget.StandaloneLinux64, "builds/Linux-play/GangFight.x86_64", false);
         [MenuItem("GangFight/Compilar/Linux para entrenamiento")]
         public static void Linux() => Build(BuildTarget.StandaloneLinux64, "builds/Linux/GangFight.x86_64", true);
         [MenuItem("GangFight/Compilar/macOS")]
